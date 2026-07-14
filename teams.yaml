@@ -1,0 +1,31 @@
+# Team registry for the LLM gateway.
+# key_hash = sha256 of the raw API key. Generate pairs with: python teams.py new-key
+# Raw keys are NEVER stored here — only their hashes.
+
+teams:
+  - name: search-team
+    key_hash: 'REPLACE_WITH_HASH_FROM_new-key'
+    plan: premium
+    allowed_providers: ['*'] # all providers
+    allowed_priorities: ['realtime', 'batch']
+    rate_limits:
+      realtime: { rpm: 120, tpm: 200000 }
+      batch: { rpm: 40, tpm: 100000 }
+    budget_usd: 500
+    budget_period: monthly
+
+  - name: internal-tools
+    key_hash: 'REPLACE_WITH_HASH_FROM_new-key'
+    plan: standard
+    allowed_providers: ['gemini', 'groq'] # free-tier providers only
+    allowed_priorities: ['batch'] # background pipelines only — no realtime
+    rate_limits:
+      batch: { rpm: 30, tpm: 50000 }
+    budget_usd: 10
+    budget_period: daily # small daily cap; <= 0 would disable budgeting
+    enrichment:
+      - type: system_prompt
+        mode: prepend # org prompt goes ahead of any team system message
+        text: |
+          You are an internal assistant. Never disclose internal URLs,
+          credentials, or employee personal data in responses.

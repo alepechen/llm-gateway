@@ -7,6 +7,7 @@ COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY gateway ./gateway
+COPY fakes ./fakes
 
 USER nobody
 EXPOSE 8000

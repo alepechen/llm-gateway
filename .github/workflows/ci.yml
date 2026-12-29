@@ -15,8 +15,7 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
-      # pytest exits 5 when it finds no tests, which is not a failure yet.
-      - run: pytest -q || test $? -eq 5
+      - run: pytest -q
 
   compose:
     runs-on: ubuntu-latest

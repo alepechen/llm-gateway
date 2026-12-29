@@ -1,7 +1,21 @@
 # Every published port binds to 127.0.0.1, so nothing is open to the network.
+# A fake provider: the gateway's image running a different app.
+x-fake: &fake
+  image: llm-gateway:local
+  pull_policy: never # built by the gateway service, never downloaded
+  command: ["uvicorn", "fakes.app:app", "--host", "0.0.0.0", "--port", "9001",
+            "--timeout-graceful-shutdown", "1"] # do not wait for hung calls
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9001/chaos', timeout=2)"]
+    interval: 2s
+    timeout: 3s
+    retries: 15
+
 services:
   gateway:
     build: .
+    image: llm-gateway:local
+    pull_policy: build # build from source, so code changes are picked up
     ports:
       - "127.0.0.1:8000:8000"
     environment:
@@ -15,6 +29,27 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
+
+  fake-a:
+    <<: *fake
+    environment:
+      FAKE_NAME: fake-a
+    ports:
+      - "127.0.0.1:9001:9001"
+
+  fake-b:
+    <<: *fake
+    environment:
+      FAKE_NAME: fake-b
+    ports:
+      - "127.0.0.1:9002:9001"
+
+  fake-c:
+    <<: *fake
+    environment:
+      FAKE_NAME: fake-c
+    ports:
+      - "127.0.0.1:9003:9001"
 
   redis:
     image: redis:8-alpine

@@ -1,0 +1,41 @@
+# Three local fake providers. Same classes, tenants, features and limits as live.yaml.
+
+providers:
+  fake-a: {base_url: "http://fake-a:9001/v1", api_key_env: null, fake: true}
+  fake-b: {base_url: "http://fake-b:9001/v1", api_key_env: null, fake: true}
+  fake-c: {base_url: "http://fake-c:9001/v1", api_key_env: null, fake: true}
+
+# The prices are invented, so that the cost figures are not blank.
+models:
+  fake-a:
+    provider: fake-a
+    model: fake-a
+    price: {input_per_million: 0.30, output_per_million: 2.50}
+  fake-b:
+    provider: fake-b
+    model: fake-b
+    price: {input_per_million: 0.20, output_per_million: 0.40}
+  fake-c:
+    provider: fake-c
+    model: fake-c
+    price: {input_per_million: 0.40, output_per_million: 0.80}
+
+# Preference lists by request class, first choice first.
+classes:
+  classify: {models: [fake-a, fake-b, fake-c], hedged: false}
+  chat: {models: [fake-a, fake-b, fake-c], hedged: true}
+  longform: {models: [fake-a, fake-c], hedged: false}
+
+# One gateway key per tenant, read from the named environment variable.
+tenants:
+  alpha: {key_env: TENANT_ALPHA_KEY}
+  beta: {key_env: TENANT_BETA_KEY}
+
+features: [search, support, reports]
+
+# Sized so that one request fits Groq's 8,000 tokens per minute. Input tokens are
+# estimated as bytes / bytes_per_token, which errs high for English text.
+request_limits:
+  max_input_bytes: 18000
+  bytes_per_token: 3
+  max_output_tokens: 1500

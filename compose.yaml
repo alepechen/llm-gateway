@@ -20,6 +20,12 @@ services:
       - "127.0.0.1:8000:8000"
     environment:
       REDIS_URL: redis://redis:6379/0
+      GATEWAY_PROFILE: ${GATEWAY_PROFILE:-sim}
+      # Demo keys, so a fresh clone starts. Set your own in .env.
+      TENANT_ALPHA_KEY: ${TENANT_ALPHA_KEY:-demo-alpha-key}
+      TENANT_BETA_KEY: ${TENANT_BETA_KEY:-demo-beta-key}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
     depends_on:
       redis:
         condition: service_healthy

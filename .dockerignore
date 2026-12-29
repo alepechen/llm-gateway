@@ -2,4 +2,5 @@
 !requirements.txt
 !gateway
 !fakes
+!config
 **/__pycache__

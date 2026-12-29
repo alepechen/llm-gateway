@@ -1,0 +1,32 @@
+name: CI
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      # pytest exits 5 when it finds no tests, which is not a failure yet.
+      - run: pytest -q || test $? -eq 5
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up -d --wait
+      - run: curl -fsS localhost:8000/healthz | grep '"redis":"ok"'
+      - name: Without Redis, healthz stays 200 and reports it
+        run: |
+          docker compose stop redis
+          curl -fsS localhost:8000/healthz | grep '"redis":"unreachable"'
+      - if: failure()
+        run: docker compose logs
